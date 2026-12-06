@@ -990,30 +990,52 @@ end);
 
 #Input: Matrix A with irreducible Minimal polynomial
 #Returns matrix B such that A^Inverse(B) is in Jordan normal form
+#
+#Since minpol is irreducible, the spun block of any vector outside the span
+#of the blocks found so far is linearly independent of that span.  So the
+#algorithm spins a vector, takes a standard basis vector outside the span,
+#spins it, and so on.  The span is kept in semi-echelon form and extended
+#row by row (ech, heads), so each new row costs O(cobrank*n); re-echelonising
+#all rows found so far for every block would cost O(n^4/blockdim) in total.
 InstallGlobalFunction(JordanNormalFormIrred, function(A,minpol)
-    local F,n,cobrank,COB,blockdim,spun,v,w,elDivs;
+    local n,cobrank,COB,blockdim,spun,w,elDivs,ech,heads,i,p;
     n := NrRows(A);
-    F := DefaultFieldOfMatrix(A); # get underlying field
     blockdim := Degree(minpol);
     if blockdim = n then
       return [nfmFindCyclicVectorNC(A), [minpol]];
     fi;
-    v := nfmGenerateNonZeroVector(n,A);
-    spun := nfmSpinUntil(v, A, blockdim);
     COB := ZeroMutable(A);
-    CopySubMatrix(spun, COB, [1..blockdim],[1..blockdim],[1..n],[1..n]);
-    cobrank := blockdim;
-    elDivs := [minpol];
-    while not cobrank = n do
-        w := nfmFindVectorNotInSubspaceNC(
-            EcheloniseMat(COB{[1..cobrank]}{[1..n]})
-        );
+    cobrank := 0;
+    elDivs := [];
+    ech := [];     #semi-echelon basis of the span of the rows of COB so far:
+    heads := ListWithIdenticalEntries(n, 0);
+                   #ech[heads[p]] has leading entry 1 in column p,
+                   #heads[p] = 0 if column p is not a pivot column
+    w := nfmGenerateNonZeroVector(n,A);
+    while true do
         spun := nfmSpinUntil(w,A,blockdim);
         CopySubMatrix(spun, COB, [1..blockdim],[cobrank+1..cobrank+blockdim],[1..n],[1..n]);
         cobrank := cobrank + blockdim;
         Add(elDivs, minpol);
+        if cobrank = n then
+            return [COB,elDivs];
+        fi;
+        for i in [1..blockdim] do  #add the new rows to the semi-echelon basis
+            w := ShallowCopy(spun[i]);
+            for p in [1..n] do     #increasing p: later pivots stay reduced
+                if heads[p] <> 0 and not IsZero(w[p]) then
+                    AddRowVector(w, ech[heads[p]], -w[p]);
+                fi;
+            od;
+            p := PositionNonZero(w);
+            MultVector(w, Inverse(w[p]));
+            Add(ech, w);
+            heads[p] := Length(ech);
+        od;
+        p := Position(heads, 0);   #e_p is not in the span
+        w := ZeroMutable(spun[1]);
+        w[p] := One(BaseDomain(A));
     od;
-    return [COB,elDivs];
 end);
 
 #Input: Matrix A
