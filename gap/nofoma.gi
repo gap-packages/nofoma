@@ -778,7 +778,7 @@ InstallMethod(PrimaryDecomposition,
     [ IsMatrixOrMatrixObj ],
 function(A)
     local rank,F,n,m,f,w,p,j,i,wspan,gens,facs,L_i,qi,k,v,
-    COB,pot,gs,f2,dims,toAdd,dim,minpol,collected;
+    COB,pot,gs,f2,dims,toAdd,dim,minpol,collected,cyc;
     rank := 0;
     n := NrRows(A);
     F := DefaultFieldOfMatrix(A);
@@ -786,10 +786,12 @@ function(A)
     minpol := MinimalPolynomial(F,A);
     collected := Collected(Factors(minpol));
     if Degree(minpol) = n then
-      return nfmPrimaryDecompositionforJNFCyclic(A,minpol,collected);
+      # blocks follow collected; return it instead of the elementary divisors
+      cyc := nfmPrimaryDecompositionforJNFCyclic(A,minpol,collected);
+      return [cyc[1], collected, cyc[3]];
     fi;
     if IsZero(A) then
-      return IdentityMat(n,F);
+      return [IdentityMatrix(n,A), collected, [n]];
     fi;
     gens := []; #Li_s as in Steel paper will go in here
     gs := []; #distinct factors of minimal polynomial
