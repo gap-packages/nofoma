@@ -155,8 +155,14 @@ nfmCheckPrimaryFormNonCyclic := function(A)
     Add(blocks, ExtractSubMatrix(B,[k+1..k+dim],[k+1..k+dim]));
     k := k+dim;
   od;
-  return B = DirectSumMat(blocks)
+  return B = Matrix(DirectSumMat(blocks), B)
          and List(blocks, MinimalPolynomial) = List(P[2], f -> f[1]^f[2]);
+end;
+
+# Whether matrix X has the representation and base domain of A
+nfmSameRep := function(A, X)
+  return ConstructingFilter(X) = ConstructingFilter(A)
+         and BaseDomain(X) = BaseDomain(A);
 end;
 
 nfmJordanNormalformFamilies := function(A)
