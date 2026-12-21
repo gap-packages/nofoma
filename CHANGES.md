@@ -3,6 +3,7 @@ This file describes changes in the nofoma package.
 ## Unreleased
 
 - Fix `FrobeniusNormalForm` failing for some `MatrixObj` inputs (#99)
+- Drop the dependency on the AutPGrp package (#111)
 
 ## 1.0.1 (2026-05-17)
 

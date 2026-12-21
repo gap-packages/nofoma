@@ -571,6 +571,14 @@ BindGlobal("nfmSpinUntil", function(vec, A, goal)
     return res;
 end);
 
+#Returns a semi-echelon basis of the span of the rows of mat, sorted by pivot
+#column.
+BindGlobal("nfmEcheloniseMat", function(mat)
+    local ech;
+    ech := SemiEchelonMat(mat);
+    return ech.vectors{Filtered(ech.heads, h -> h <> 0)};
+end);
+
 #Returns a vector v such that v is not in subspace spanned by gen
 #Assumes that gen is already echelonised
 BindGlobal("nfmFindVectorNotInSubspaceNC", function(gen) #assumes gen is already echelonised
@@ -699,7 +707,7 @@ BindGlobal("nfmPrimaryDecompositionforJNF", function(A, minpol, minpolfacs)
                 p := p * gs[i]^pot;
                 #minimal polynomial of w has degree smaller than or equal to minpol/f
                 wspan := nfmSpinUntil(w,A,Degree(minpol)-Degree(f));
-                toAdd := EcheloniseMat(Concatenation(wspan,gens[i]));
+                toAdd := nfmEcheloniseMat(Concatenation(wspan,gens[i]));
                 if not IsMatrix(toAdd) then
                     toAdd := [toAdd];  # Convert vector to 1-row matrix
                     toAdd := Matrix(toAdd);
@@ -729,7 +737,7 @@ BindGlobal("nfmPrimaryDecompositionforJNF", function(A, minpol, minpolfacs)
         COB := nfmRemoveZeroRows(COB);
         rank := NrRows(COB);
         if not rank = n then
-            COB := EcheloniseMat(COB);
+            COB := nfmEcheloniseMat(COB);
             v := nfmFindVectorNotInSubspaceNC(COB);
         fi;
     od;
@@ -813,7 +821,7 @@ function(A)
                 p := p * gs[i]^pot;
                 #minimal polynomial of w has degree smaller than or equal to n - degree(f)
                 wspan := nfmSpinUntil(w,A,n-Degree(f));
-                toAdd := EcheloniseMat(Concatenation(wspan,gens[i]));
+                toAdd := nfmEcheloniseMat(Concatenation(wspan,gens[i]));
                 if not IsMatrix(toAdd) then
                     toAdd := [toAdd];  # Convert vector to 1-row matrix
                     toAdd := Matrix(toAdd);
@@ -843,7 +851,7 @@ function(A)
         COB := nfmRemoveZeroRows(COB);
         rank := NrRows(COB);
         if not rank = n then
-            COB := EcheloniseMat(COB);
+            COB := nfmEcheloniseMat(COB);
             v := nfmFindVectorNotInSubspaceNC(COB);
         fi;
     od;
@@ -922,13 +930,13 @@ BindGlobal("CyclicDecompositionOfPrimarySubspace", function (A, p, m)
     ws := [];
     w := nfmGenerateNonZeroVector(n,A);
     Add(ws,w);
-    allspun := EcheloniseMat(nfmSpinUntil(w,A,n));
+    allspun := nfmEcheloniseMat(nfmSpinUntil(w,A,n));
     while NrRows(allspun) < n do
         w := nfmFindVectorNotInSubspaceNC(allspun);
         wspun := nfmSpinUntil(w,A,n);
         Append(allspun, wspun);
         Add(ws, w);
-        allspun := EcheloniseMat(allspun);
+        allspun := nfmEcheloniseMat(allspun);
     od;
     minpolpowers := [];
     for i in [1..NrRows(ws)] do
