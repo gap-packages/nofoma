@@ -603,7 +603,7 @@ BindGlobal("nfmFindVectorNotInSubspaceNC", function(gen) #assumes gen is already
     local w, i, n, F, r, zsf;
     r := NrRows(gen); #dimension of subspace
     F := BaseDomain(gen);
-    n := Length(gen[1]);
+    n := NrCols(gen);
     if (r = n) then
         return ZeroVector(n,gen);
     fi;
@@ -646,13 +646,13 @@ end);
 #Evaluates v*p(A) VERY efficiently
 #Takes (v,vA,...v^n-1A) and polynomial as input
 BindGlobal("nfmPolyEvalFromSpan", function(span,pol)
-    local coeffs, i, resu;
+    local coeffs, c, i;
     coeffs := CoefficientsOfUnivariatePolynomial(pol);
-    resu := coeffs[1]*span[1];
-    for i in [2..Size(coeffs)] do
-        resu := resu + coeffs[i]*span[i];
+    c := ZeroVector(NrRows(span), span);
+    for i in [1..Length(coeffs)] do
+        c[i] := coeffs[i];
     od;
-    return resu;
+    return c * span;
 end);
 
 
@@ -874,7 +874,7 @@ BindGlobal("FindLinearDependenceNC", function(vecs, A, d) #vecs, A, degree of p,
     if rel = fail or rel = [] then #shouldn't happen
         Error("Failed to find a linear dependence.");
     fi;
-    rel := Unpack(rel[1]);
+    rel := List([1..NrRows(tosolve)], j -> rel[1,j]);
     #turn into usable polynomial coeffs
     qis := [];
     currdim := 1;
@@ -949,7 +949,7 @@ end);
 #Input: Cyclic matrix A with minimal polynomial p^m
 #Returns matrix B such that A^Inverse(B) is in Jordan block form
 BindGlobal("JordanBlock", function(A, p, m) #For JordanNormalform
-    local i,spun,n,basis,d,r;
+    local i,j,spun,n,basis,d,r,w;
     n := NrRows(A);
     d := Degree(p);
     spun := nfmFindCyclicVectorNC(A);
@@ -957,7 +957,10 @@ BindGlobal("JordanBlock", function(A, p, m) #For JordanNormalform
     CopySubMatrix(spun,basis,[1..d],[1..d],[1..n],[1..n]);
     for r in [1..d] do
         for i in [1..m-1] do
-            basis[d*i+r] := nfmPolyEvalFromSpan(ExtractSubMatrix(spun,[r..n],[1..n]),p^i);
+            w := nfmPolyEvalFromSpan(ExtractSubMatrix(spun,[r..n],[1..n]),p^i);
+            for j in [1..n] do
+                basis[d*i+r,j] := w[j];
+            od;
         od;
     od;
     return basis;
@@ -973,7 +976,7 @@ end);
 #row by row (ech, heads), so each new row costs O(cobrank*n); re-echelonising
 #all rows found so far for every block would cost O(n^4/blockdim) in total.
 InstallGlobalFunction(JordanNormalFormIrred, function(A,minpol)
-    local n,cobrank,COB,blockdim,spun,w,elDivs,ech,heads,i,p;
+    local n,cobrank,COB,blockdim,spun,rows,w,elDivs,ech,heads,i,p;
     n := NrRows(A);
     blockdim := Degree(minpol);
     if blockdim = n then
@@ -995,8 +998,9 @@ InstallGlobalFunction(JordanNormalFormIrred, function(A,minpol)
         if cobrank = n then
             return [COB,elDivs];
         fi;
+        rows := RowsOfMatrix(spun);
         for i in [1..blockdim] do  #add the new rows to the semi-echelon basis
-            w := ShallowCopy(spun[i]);
+            w := ShallowCopy(rows[i]);
             for p in [1..n] do     #increasing p: later pivots stay reduced
                 if heads[p] <> 0 and not IsZero(w[p]) then
                     AddRowVector(w, ech[heads[p]], -w[p]);
@@ -1008,7 +1012,7 @@ InstallGlobalFunction(JordanNormalFormIrred, function(A,minpol)
             heads[p] := Length(ech);
         od;
         p := Position(heads, 0);   #e_p is not in the span
-        w := ZeroMutable(spun[1]);
+        w := ZeroMutable(rows[1]);
         w[p] := One(BaseDomain(A));
     od;
 end);

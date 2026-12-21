@@ -141,5 +141,27 @@ gap> List(plist{[ 3 .. 5 ]}, A -> Unpack(A^Inverse(JordanNormalForm(A)[1])))
 > = List([ nc1009, nc, gf1009 ], A -> A^Inverse(JordanNormalForm(A)[1]));
 true
 
+## IsGenericMatrixRep has no row access M[i]; GAP 4.15 lacks it.  Only
+## non-cyclic input with irreducible minimal polynomial: the other paths need
+## SemiEchelonMat methods for it from GAP (gap-system/gap#6639).
+#@if IsBound(IsGenericMatrixRep)
+gap> C := [ [ 0, 1, 0 ], [ 0, 0, 1 ], [ 3, 2, 5 ] ];;
+gap> T := List([ 0 .. 5 ], i -> List([ 0 .. 5 ], j -> Binomial(j, i)));;
+gap> irred := [ Z(2)^0 * DirectSumMat(C, C)^T, DirectSumMat(C, C)^T,
+>   Z(1009)^3 * IdentityMat(4, GF(1009)) ];;
+gap> generic := List(irred,
+>   A -> Matrix(IsGenericMatrixRep, DefaultFieldOfMatrix(A), A));;
+gap> J := List(generic, JordanNormalForm);;
+gap> ForAll([ 1 .. 3 ], i -> nfmSameRep(generic[i], J[i][1]));
+true
+gap> List([ 1 .. 3 ], i -> [ Unpack(generic[i]^Inverse(J[i][1])), J[i][2] ])
+> = List(irred, function(A)
+>      local L;
+>      L := JordanNormalForm(A);
+>      return [ A^Inverse(L[1]), L[2] ];
+>    end);
+true
+#@fi
+
 #
 gap> STOP_TEST("representations");
