@@ -19,7 +19,7 @@
 #! Let <M>K</M> be a field and <M>A</M> be an <M>n\times n</M>-matrix over
 #! <M>K</M>. This package provides functions for computing both the Frobenius normal form
 #! and the Jordan normal form of <M>A</M>.
-#! Furthermore, it also includes a functions for
+#! Furthermore, it also includes functions for
 #! the computation of a primary decomposition and the Jordan-Chevalley decomposition of
 #! <M>A</M>.
 #!
@@ -392,10 +392,10 @@ DeclareGlobalFunction("JordanChevalleyDecMatF");
 #!  Returns a list containing three elements. The first element is
 #!  a base change matrix <M>B</M> such that <M>B</M><A>A</A><M>B^{-1}</M> is a
 #!  primary form of the matrix <A>A</A>, i.e., a block diagonal matrix where the minimal polynomials
-#!  of the the diagonal blocks are precisely the powers of irreducible factors
+#!  of the diagonal blocks are precisely the powers of irreducible factors
 #!  of the minimal polynomial of <A>A</A>, in descending order. The second element is a list containing
 #!  the collected irreducible factors of the minimal polynomial of <A>A</A>, in the same order. The
-#!  last element is a list containing the the size of each block.
+#!  last element is a list containing the size of each block.
 #!  The exact algorithm used in this function is described in <Cite Key ="Bon26"/>
 #!
 #! @BeginExampleSession
