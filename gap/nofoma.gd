@@ -19,7 +19,7 @@
 #! Let <M>K</M> be a field and <M>A</M> be an <M>n\times n</M>-matrix over
 #! <M>K</M>. This package provides functions for computing both the Frobenius normal form
 #! and the Jordan normal form of <M>A</M>.
-#! Furthermore, it also includes a functions for
+#! Furthermore, it also includes functions for
 #! the computation of a primary decomposition and the Jordan-Chevalley decomposition of
 #! <M>A</M>.
 #!
