@@ -119,5 +119,27 @@ gap> List(nc1009^Inverse(JordanNormalForm(nc1009)[1]), r -> List(r, IntFFESymm))
 [ [ 2, 0, 0, 0, 0 ], [ 0, 2, 1, 0, 0 ], [ 0, 0, 2, 0, 0 ], [ 0, 0, 0, 3, 0 ],
   [ 0, 0, 0, 0, 3 ] ]
 
+## The same as non-cyclic IsPlistMatrixRep matrices, and nc over GF(5) and
+## GF(5^5)
+gap> plist := [ Matrix(IsPlistMatrixRep, GF(5), Z(5)^0 * nc),
+>   Matrix(IsPlistMatrixRep, GF(5^5), Z(5)^0 * nc),
+>   Matrix(IsPlistMatrixRep, GF(1009), nc1009),
+>   Matrix(IsPlistMatrixRep, Rationals, nc),
+>   Matrix(IsPlistMatrixRep, GF(1009), gf1009) ];;
+gap> List(plist, nfmCheckPrimaryFormNonCyclic);
+[ true, true, true, true, true ]
+gap> ForAll(plist, A -> nfmSameRep(A, PrimaryDecomposition(A)[1])
+>                       and nfmSameRep(A, JordanNormalForm(A)[1]));
+true
+gap> List(plist{[ 1, 2 ]}, A -> List(Unpack(A^Inverse(JordanNormalForm(A)[1])),
+>                                     r -> List(r, IntFFESymm)));
+[ [ [ -2, 0, 0, 0, 0 ], [ 0, -2, 0, 0, 0 ], [ 0, 0, 2, 0, 0 ],
+      [ 0, 0, 0, 2, 1 ], [ 0, 0, 0, 0, 2 ] ],
+  [ [ -2, 0, 0, 0, 0 ], [ 0, -2, 0, 0, 0 ], [ 0, 0, 2, 0, 0 ],
+      [ 0, 0, 0, 2, 1 ], [ 0, 0, 0, 0, 2 ] ] ]
+gap> List(plist{[ 3 .. 5 ]}, A -> Unpack(A^Inverse(JordanNormalForm(A)[1])))
+> = List([ nc1009, nc, gf1009 ], A -> A^Inverse(JordanNormalForm(A)[1]));
+true
+
 #
 gap> STOP_TEST("representations");
