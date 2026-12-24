@@ -120,21 +120,26 @@ nfmCheckInvariantFactorsForMatrix := function(A)
   return InvariantFactorsMat(A) = FrobeniusNormalForm(A)[1];
 end;
 
+# Whether PrimaryDecomposition(A) = [P,facs,dims] has facs the collected
+# factors of the minimal polynomial of A, and A^Inverse(P) is block diagonal
+# with block sizes dims and block minimal polynomials the powers in facs
 nfmCheckPrimaryDecompositionForMatrix := function(A)
-  local Prim,B,dim,k,minpolfacs,sub,AA;
+  local Prim,B,D,dim,k,minpols,sub,AA;
   Prim := PrimaryDecomposition(A);
   AA := Matrix(A, Prim[1]);
   B := AA^Inverse(Prim[1]);
-  minpolfacs := Factors(MinimalPolynomial(AA));
-  k := 1;
+  D := ZeroMutable(B);
+  minpols := [];
+  k := 0;
   for dim in Prim[3] do
-    sub := ExtractSubMatrix(B,[k..k+dim-1],[k..k+dim-1]);
+    sub := ExtractSubMatrix(B,[k+1..k+dim],[k+1..k+dim]);
+    CopySubMatrix(sub, D, [1..dim], [k+1..k+dim], [1..dim], [k+1..k+dim]);
+    Add(minpols, MinimalPolynomial(sub));
     k := k+dim;
-    if not Factors(MinimalPolynomial(sub))[1] in minpolfacs then
-      return false;
-    fi;
   od;
-  return true;
+  return k = NrRows(A) and B = D
+         and Prim[2] = Collected(Factors(MinimalPolynomial(AA)))
+         and minpols = List(Prim[2], f -> f[1]^f[2]);
 end;
 
 # For non-cyclic A: whether A^Inverse(B) is block diagonal with the block

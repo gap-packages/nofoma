@@ -73,6 +73,16 @@ true
 gap> nfmCheckPrimaryDecompositionForMatrix(bigm);
 true
 
+## The zero matrix is its own primary form
+gap> zeros := [ NullMat(2, 2), NullMat(2, 2, GF(2)), NullMat(2, 2, GF(9)),
+> Matrix(GF(5^5), NullMat(2, 2, GF(5))) ];;
+gap> ConvertToMatrixRep(zeros[2]);;
+gap> ConvertToMatrixRep(zeros[3]);;
+gap> List(zeros, nfmCheckPrimaryDecompositionForMatrix);
+[ true, true, true, true ]
+gap> List(zeros, Z -> nfmMatrixFamily(PrimaryDecomposition(Z)[1]));
+[ "plain", "gf2", "8bit", "matobj" ]
+
 ## Jordan normal form should preserve the input matrix family
 gap> nfmJordanNormalformFamilies(smallplain);
 [ "plain", "plain" ]
