@@ -5,6 +5,9 @@ This file describes changes in the nofoma package.
 - Fix `FrobeniusNormalForm` failing for some `MatrixObj` inputs (#99)
 - Fix `PrimaryDecomposition` for cyclic and zero matrices (the correct
   results were computed but not returned)
+- Fix `JordanNormalForm` and `PrimaryDecomposition` failing for non-cyclic
+  matrices given as plain lists over GF(q) with q > 256 or over the
+  rationals (#109)
 
 ## 1.0.1 (2026-05-17)
 

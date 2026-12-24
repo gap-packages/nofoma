@@ -720,7 +720,7 @@ BindGlobal("nfmPrimaryDecompositionforJNF", function(A, minpol, minpolfacs)
             od;
         fi;
         # put everything into a single matrix
-        COB := ZeroMatrix(F,n,n);
+        COB := ZeroMatrix(n,n,A);
         k := 0;
         for L_i in gens do
             CopySubMatrix(L_i, COB, [1..NrRows(L_i)], [k+1..k+NrRows(L_i)], [1..n], [1..n]);
@@ -733,7 +733,7 @@ BindGlobal("nfmPrimaryDecompositionforJNF", function(A, minpol, minpolfacs)
             v := nfmFindVectorNotInSubspaceNC(COB);
         fi;
     od;
-    COB := ZeroMatrix(F,n,n);
+    COB := ZeroMatrix(n,n,A);
     #sort primary subspaces back into order and collect dims
     k := 0;
     for i in [1..Size(gens)] do
@@ -836,7 +836,7 @@ function(A)
             od;
         fi;
         # put everything into a single matrix
-        COB := ZeroMatrix(F,n,n);
+        COB := ZeroMatrix(n,n,A);
         k := 0;
         for L_i in gens do
             CopySubMatrix(L_i, COB, [1..NrRows(L_i)], [k+1..k+NrRows(L_i)], [1..n], [1..n]);
@@ -850,7 +850,7 @@ function(A)
         fi;
     od;
     #sort blocks and count dims
-    COB := ZeroMatrix(F,n,n);
+    COB := ZeroMatrix(n,n,A);
     SortParallel(gs, gens);
     k := 0;
     dims := [];
@@ -912,9 +912,8 @@ end);
 #Input: matrix A with minimalpolynomial p^m
 #Returns matrix B such that A^Inverse(B) is in cyclic decomposition form, dimensions of cyclic subspaces
 BindGlobal("CyclicDecompositionOfPrimarySubspace", function (A, p, m)
-    local F,n,d,Ainp,ws,allspun,wspun,tomult,minpolpowers,
+    local n,d,Ainp,ws,allspun,wspun,tomult,minpolpowers,
     dims,wtrip,i,conj,sumdim,qis,k,j,r,wstrich,currdim,w,vecs;
-    F := DefaultFieldOfMatrix(A);
     n := NrRows(A);
     d := Degree(p);
     if m * d = n then #return if it's already cyclic
@@ -945,7 +944,7 @@ BindGlobal("CyclicDecompositionOfPrimarySubspace", function (A, p, m)
         qis := FindLinearDependenceNC(vecs,A,d); #coefficients of qis as described in theorem
         j := PositionNonZero(qis); #find j as described in theorem (works because we sorted this list beforehand)
         r := minpolpowers[j][2]; #r as described in theorem
-        wstrich := ZeroVector(F,n);
+        wstrich := ZeroVector(n,A);
         for i in [1..Length(qis)] do #calculate new reduced w_j
             if not IsZero(qis[i]) then #avoid unnecessary computations
                 tomult :=  PolynomialToMatVec(A, nfmPolCoeffs(qis[i]), minpolpowers[i][1]);
@@ -969,7 +968,7 @@ BindGlobal("CyclicDecompositionOfPrimarySubspace", function (A, p, m)
         Add(dims, wtrip[2]*d);
         currdim := currdim + wtrip[2]*d;
     od;
-    conj := Matrix(F,conj);
+    conj := Matrix(conj,A);
     return [conj,dims];
 end);
 
@@ -1086,10 +1085,9 @@ InstallGlobalFunction(JordanNormalForm, function(A)
         cy := CyclicDecompositionOfPrimarySubspace(subA, pol, facOcc[i][2]); #decompose primary spaces into cyclic ones
         cyclicdims := cy[2]; #dimensions of cyclic subspaces
         subCOB := cy[1]; #subCOB to be assembled
-        subCOB := Matrix(F,subCOB);
         subA := subCOB*subA*Inverse(subCOB); #subA in cyclic decomposition form
         crcy := 1; #current row (cyclic subspace)
-        prepreCOB := ZeroMatrix(F,primarydims[i], primarydims[i]);
+        prepreCOB := ZeroMatrix(primarydims[i], primarydims[i], subA);
         for j in [1..Size(cyclicdims)] do
             if cyclicdims[j] = 1 then
                 prepreCOB[crcy,crcy] := One(F);
