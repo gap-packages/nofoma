@@ -3,9 +3,8 @@ This file describes changes in the nofoma package.
 ## Unreleased
 
 - Fix `FrobeniusNormalForm` failing for some `MatrixObj` inputs (#99)
-- Fix `PrimaryDecomposition` returning the elementary divisors instead of
-  the collected factors of the minimal polynomial for cyclic matrices, and
-  a bare identity matrix for zero matrices
+- Fix `PrimaryDecomposition` for cyclic and zero matrices (the correct
+  results were computed but not returned)
 
 ## 1.0.1 (2026-05-17)
 
