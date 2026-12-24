@@ -85,5 +85,29 @@ gap> nfmJordanNormalformFamilies(bigplain);
 gap> nfmJordanNormalformFamilies(bigm);
 [ "matobj", "matobj" ]
 
+## Non-cyclic plain lists over GF(1009) and the rationals, which have no
+## compressed matrix representation
+gap> B := Z(1009)^0 * [ [ 0, 1, 0 ], [ 0, 0, 1 ], [ 3, 2, 5 ] ];;
+gap> gf1009 := DirectSumMat(B, B);;
+gap> nc := [ [ 2, 3, 4, -7, -2 ], [ -3, 14, 15, -27, -6 ],
+> [ -1, 8, 13, -19, -5 ], [ -2, 9, 12, -19, -5 ], [ 1, 0, -1, 1, 2 ] ];;
+gap> nc1009 := Z(1009)^0 * nc;;
+gap> List([ gf1009, nc, nc1009 ], nfmCheckPrimaryFormNonCyclic);
+[ true, true, true ]
+gap> List([ gf1009, nc, nc1009 ],
+>         A -> nfmMatrixFamily(PrimaryDecomposition(A)[1]));
+[ "plain", "plain", "plain" ]
+gap> List([ gf1009, nc, nc1009 ], nfmJordanNormalformFamilies);
+[ [ "plain", "plain" ], [ "plain", "plain" ], [ "plain", "plain" ] ]
+gap> List(gf1009^Inverse(JordanNormalForm(gf1009)[1]), r -> List(r, IntFFESymm));
+[ [ 128, 0, 0, 0, 0, 0 ], [ 0, 128, 0, 0, 0, 0 ], [ 0, 0, 0, 1, 0, 0 ],
+  [ 0, 0, 402, -123, 0, 0 ], [ 0, 0, 0, 0, 0, 1 ], [ 0, 0, 0, 0, 402, -123 ] ]
+gap> nc^Inverse(JordanNormalForm(nc)[1]);
+[ [ 3, 0, 0, 0, 0 ], [ 0, 3, 0, 0, 0 ], [ 0, 0, 2, 0, 0 ], [ 0, 0, 0, 2, 1 ],
+  [ 0, 0, 0, 0, 2 ] ]
+gap> List(nc1009^Inverse(JordanNormalForm(nc1009)[1]), r -> List(r, IntFFESymm));
+[ [ 2, 0, 0, 0, 0 ], [ 0, 2, 1, 0, 0 ], [ 0, 0, 2, 0, 0 ], [ 0, 0, 0, 3, 0 ],
+  [ 0, 0, 0, 0, 3 ] ]
+
 #
 gap> STOP_TEST("representations");

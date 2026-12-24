@@ -137,6 +137,23 @@ nfmCheckPrimaryDecompositionForMatrix := function(A)
   return true;
 end;
 
+# For non-cyclic A: whether A^Inverse(B) is block diagonal with the block
+# sizes and minimal polynomials that PrimaryDecomposition(A) = [B,facs,dims]
+# states
+nfmCheckPrimaryFormNonCyclic := function(A)
+  local P,B,blocks,k,dim;
+  P := PrimaryDecomposition(A);
+  B := A^Inverse(P[1]);
+  blocks := [];
+  k := 0;
+  for dim in P[3] do
+    Add(blocks, ExtractSubMatrix(B,[k+1..k+dim],[k+1..k+dim]));
+    k := k+dim;
+  od;
+  return B = DirectSumMat(blocks)
+         and List(blocks, MinimalPolynomial) = List(P[2], f -> f[1]^f[2]);
+end;
+
 nfmJordanNormalformFamilies := function(A)
   local J;
   J := JordanNormalForm(A);
