@@ -162,6 +162,7 @@ InstallGlobalFunction(CyclicChainMat,function(A)
   if IsLowerTriangularMat(A) then
     return [idm,idm,[1..NrRows(A)+1],[1..NrRows(A)]];
   fi;
+  idm:=RowsOfMatrix(idm);
   sp:=SpinMatVector1(A,idm[1],[],[],[]);
   svec:=[1,Length(sp[1])+1];
   j:=1;
@@ -184,7 +185,7 @@ BindGlobal("nfmRelMinPols",function(M,svec)
   one:=OneOfBaseDomain(M);
   rpol:=[];
   for i in [1..Length(svec)-1] do
-    l:=List(-M[svec[i+1]-1]{[svec[i]..svec[i+1]-1]});
+    l:=List([svec[i]..svec[i+1]-1],j->-M[svec[i+1]-1,j]);
     Add(l,one);
     Add(rpol,nfmPolCoeffs(l));
   od;
@@ -224,7 +225,7 @@ InstallGlobalFunction(MaximalVectorMat,function(A)
   local M,k,idm,sp,l,np,i,v1,z,one,f,rpols,svec,lm,x;
   k:=DefaultFieldOfMatrix(A);
   one:=One(k);
-  idm:=RowsOfMatrix(OneMutable(A));
+  idm:=RowsOfMatrix(One(A));
   x:=Indeterminate(k);
   if IsDiagonalMat(A) then       # first deal with diagonal matrix
     if ForAll([2..NrRows(A)],i->A[i,i]=A[1,1]) then
@@ -271,7 +272,7 @@ InstallGlobalFunction(JacobMatComplement,function(T,d)
   local base,i,ii,j,F,tT;
   base:=OneMutable(T);
   tT:=TransposedMat(T);
-  F:=[base[d]];
+  F:=[ShallowCopy(RowsOfMatrix(base)[d])];
   for i in [2..d] do
     Add(F,F[i-1]*tT);
   od;
@@ -302,26 +303,28 @@ end);
 
 InstallGlobalFunction(RatFormStep1,function(A,v)
   local A1,sp,t,i,d,idm,minp;
-  idm:=OneMutable(A);
+  idm:=RowsOfMatrix(One(A));
   sp:=SpinMatVector1(A,v,[],[],[]);
-  t:=Matrix(sp[2],A);
-  d:=NrRows(t);
+  t:=sp[2];
+  d:=Length(t);
   Append(t,idm{Difference([1..NrRows(A)],sp[4])});
+  t:=Matrix(t,A);
   A1:=t*A*t^(-1);
-  minp:=-List(A1[d]{[1..d]});
+  minp:=List([1..d],j->-A1[d,j]);
   Add(minp,minp[1]^0);
   return [A1,t,minp];
 end);
 
 InstallGlobalFunction(RatFormStep1J,function(A,v)
   local A1,sp,t,i,j,d,idm,minp;
-  idm:=OneMutable(A);
+  idm:=RowsOfMatrix(One(A));
   sp:=SpinMatVector1(A,v,[],[],[]);
-  t:=Matrix(sp[2],A);
-  d:=NrRows(t);
+  t:=sp[2];
+  d:=Length(t);
   Append(t,idm{Difference([1..NrRows(A)],sp[4])});
+  t:=Matrix(t,A);
   A1:=t*A*t^(-1);
-  minp:=-List(A1[d]{[1..d]});
+  minp:=List([1..d],j->-A1[d,j]);
   Add(minp,minp[1]^0);
   j:=JacobMatComplement(A1,Length(minp)-1);
   #return [j*A1*j^-1,j*t,minp];
