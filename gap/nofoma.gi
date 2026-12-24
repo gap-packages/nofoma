@@ -162,6 +162,7 @@ InstallGlobalFunction(CyclicChainMat,function(A)
   if IsLowerTriangularMat(A) then
     return [idm,idm,[1..NrRows(A)+1],[1..NrRows(A)]];
   fi;
+  idm:=RowsOfMatrix(idm);
   sp:=SpinMatVector1(A,idm[1],[],[],[]);
   svec:=[1,Length(sp[1])+1];
   j:=1;
@@ -184,7 +185,7 @@ BindGlobal("nfmRelMinPols",function(M,svec)
   one:=OneOfBaseDomain(M);
   rpol:=[];
   for i in [1..Length(svec)-1] do
-    l:=List(-M[svec[i+1]-1]{[svec[i]..svec[i+1]-1]});
+    l:=List([svec[i]..svec[i+1]-1],j->-M[svec[i+1]-1,j]);
     Add(l,one);
     Add(rpol,nfmPolCoeffs(l));
   od;
@@ -224,7 +225,7 @@ InstallGlobalFunction(MaximalVectorMat,function(A)
   local M,k,idm,sp,l,np,i,v1,z,one,f,rpols,svec,lm,x;
   k:=DefaultFieldOfMatrix(A);
   one:=One(k);
-  idm:=RowsOfMatrix(OneMutable(A));
+  idm:=RowsOfMatrix(One(A));
   x:=Indeterminate(k);
   if IsDiagonalMat(A) then       # first deal with diagonal matrix
     if ForAll([2..NrRows(A)],i->A[i,i]=A[1,1]) then
@@ -271,7 +272,7 @@ InstallGlobalFunction(JacobMatComplement,function(T,d)
   local base,i,ii,j,F,tT;
   base:=OneMutable(T);
   tT:=TransposedMat(T);
-  F:=[base[d]];
+  F:=[ShallowCopy(RowsOfMatrix(base)[d])];
   for i in [2..d] do
     Add(F,F[i-1]*tT);
   od;
@@ -302,26 +303,28 @@ end);
 
 InstallGlobalFunction(RatFormStep1,function(A,v)
   local A1,sp,t,i,d,idm,minp;
-  idm:=OneMutable(A);
+  idm:=RowsOfMatrix(One(A));
   sp:=SpinMatVector1(A,v,[],[],[]);
-  t:=Matrix(sp[2],A);
-  d:=NrRows(t);
+  t:=sp[2];
+  d:=Length(t);
   Append(t,idm{Difference([1..NrRows(A)],sp[4])});
+  t:=Matrix(t,A);
   A1:=t*A*t^(-1);
-  minp:=-List(A1[d]{[1..d]});
+  minp:=List([1..d],j->-A1[d,j]);
   Add(minp,minp[1]^0);
   return [A1,t,minp];
 end);
 
 InstallGlobalFunction(RatFormStep1J,function(A,v)
   local A1,sp,t,i,j,d,idm,minp;
-  idm:=OneMutable(A);
+  idm:=RowsOfMatrix(One(A));
   sp:=SpinMatVector1(A,v,[],[],[]);
-  t:=Matrix(sp[2],A);
-  d:=NrRows(t);
+  t:=sp[2];
+  d:=Length(t);
   Append(t,idm{Difference([1..NrRows(A)],sp[4])});
+  t:=Matrix(t,A);
   A1:=t*A*t^(-1);
-  minp:=-List(A1[d]{[1..d]});
+  minp:=List([1..d],j->-A1[d,j]);
   Add(minp,minp[1]^0);
   j:=JacobMatComplement(A1,Length(minp)-1);
   #return [j*A1*j^-1,j*t,minp];
@@ -571,6 +574,14 @@ BindGlobal("nfmSpinUntil", function(vec, A, goal)
     return res;
 end);
 
+#Returns a semi-echelon basis of the span of the rows of mat, sorted by pivot
+#column.
+BindGlobal("nfmEcheloniseMat", function(mat)
+    local ech;
+    ech := SemiEchelonMat(mat);
+    return ech.vectors{Filtered(ech.heads, h -> h <> 0)};
+end);
+
 #Returns a vector v such that v is not in subspace spanned by gen
 #Assumes that gen is already echelonised
 BindGlobal("nfmFindVectorNotInSubspaceNC", function(gen) #assumes gen is already echelonised
@@ -699,7 +710,7 @@ BindGlobal("nfmPrimaryDecompositionforJNF", function(A, minpol, minpolfacs)
                 p := p * gs[i]^pot;
                 #minimal polynomial of w has degree smaller than or equal to minpol/f
                 wspan := nfmSpinUntil(w,A,Degree(minpol)-Degree(f));
-                toAdd := EcheloniseMat(Concatenation(wspan,gens[i]));
+                toAdd := nfmEcheloniseMat(Concatenation(wspan,gens[i]));
                 if not IsMatrix(toAdd) then
                     toAdd := [toAdd];  # Convert vector to 1-row matrix
                     toAdd := Matrix(toAdd);
@@ -720,7 +731,7 @@ BindGlobal("nfmPrimaryDecompositionforJNF", function(A, minpol, minpolfacs)
             od;
         fi;
         # put everything into a single matrix
-        COB := ZeroMatrix(F,n,n);
+        COB := ZeroMatrix(n,n,A);
         k := 0;
         for L_i in gens do
             CopySubMatrix(L_i, COB, [1..NrRows(L_i)], [k+1..k+NrRows(L_i)], [1..n], [1..n]);
@@ -729,11 +740,11 @@ BindGlobal("nfmPrimaryDecompositionforJNF", function(A, minpol, minpolfacs)
         COB := nfmRemoveZeroRows(COB);
         rank := NrRows(COB);
         if not rank = n then
-            COB := EcheloniseMat(COB);
+            COB := nfmEcheloniseMat(COB);
             v := nfmFindVectorNotInSubspaceNC(COB);
         fi;
     od;
-    COB := ZeroMatrix(F,n,n);
+    COB := ZeroMatrix(n,n,A);
     #sort primary subspaces back into order and collect dims
     k := 0;
     for i in [1..Size(gens)] do
@@ -778,7 +789,7 @@ InstallMethod(PrimaryDecomposition,
     [ IsMatrixOrMatrixObj ],
 function(A)
     local rank,F,n,m,f,w,p,j,i,wspan,gens,facs,L_i,qi,k,v,
-    COB,pot,gs,f2,dims,toAdd,dim,minpol,collected;
+    COB,pot,gs,f2,dims,toAdd,dim,minpol,collected,cyc;
     rank := 0;
     n := NrRows(A);
     F := DefaultFieldOfMatrix(A);
@@ -786,10 +797,12 @@ function(A)
     minpol := MinimalPolynomial(F,A);
     collected := Collected(Factors(minpol));
     if Degree(minpol) = n then
-      return nfmPrimaryDecompositionforJNFCyclic(A,minpol,collected);
+      # blocks follow collected; return it instead of the elementary divisors
+      cyc := nfmPrimaryDecompositionforJNFCyclic(A,minpol,collected);
+      return [cyc[1], collected, cyc[3]];
     fi;
     if IsZero(A) then
-      return IdentityMat(n,F);
+      return [IdentityMatrix(n,A), collected, [n]];
     fi;
     gens := []; #Li_s as in Steel paper will go in here
     gs := []; #distinct factors of minimal polynomial
@@ -813,7 +826,7 @@ function(A)
                 p := p * gs[i]^pot;
                 #minimal polynomial of w has degree smaller than or equal to n - degree(f)
                 wspan := nfmSpinUntil(w,A,n-Degree(f));
-                toAdd := EcheloniseMat(Concatenation(wspan,gens[i]));
+                toAdd := nfmEcheloniseMat(Concatenation(wspan,gens[i]));
                 if not IsMatrix(toAdd) then
                     toAdd := [toAdd];  # Convert vector to 1-row matrix
                     toAdd := Matrix(toAdd);
@@ -834,7 +847,7 @@ function(A)
             od;
         fi;
         # put everything into a single matrix
-        COB := ZeroMatrix(F,n,n);
+        COB := ZeroMatrix(n,n,A);
         k := 0;
         for L_i in gens do
             CopySubMatrix(L_i, COB, [1..NrRows(L_i)], [k+1..k+NrRows(L_i)], [1..n], [1..n]);
@@ -843,12 +856,12 @@ function(A)
         COB := nfmRemoveZeroRows(COB);
         rank := NrRows(COB);
         if not rank = n then
-            COB := EcheloniseMat(COB);
+            COB := nfmEcheloniseMat(COB);
             v := nfmFindVectorNotInSubspaceNC(COB);
         fi;
     od;
     #sort blocks and count dims
-    COB := ZeroMatrix(F,n,n);
+    COB := ZeroMatrix(n,n,A);
     SortParallel(gs, gens);
     k := 0;
     dims := [];
@@ -910,9 +923,8 @@ end);
 #Input: matrix A with minimalpolynomial p^m
 #Returns matrix B such that A^Inverse(B) is in cyclic decomposition form, dimensions of cyclic subspaces
 BindGlobal("CyclicDecompositionOfPrimarySubspace", function (A, p, m)
-    local F,n,d,Ainp,ws,allspun,wspun,tomult,minpolpowers,
+    local n,d,Ainp,ws,allspun,wspun,tomult,minpolpowers,
     dims,wtrip,i,conj,sumdim,qis,k,j,r,wstrich,currdim,w,vecs;
-    F := DefaultFieldOfMatrix(A);
     n := NrRows(A);
     d := Degree(p);
     if m * d = n then #return if it's already cyclic
@@ -922,13 +934,13 @@ BindGlobal("CyclicDecompositionOfPrimarySubspace", function (A, p, m)
     ws := [];
     w := nfmGenerateNonZeroVector(n,A);
     Add(ws,w);
-    allspun := EcheloniseMat(nfmSpinUntil(w,A,n));
+    allspun := nfmEcheloniseMat(nfmSpinUntil(w,A,n));
     while NrRows(allspun) < n do
         w := nfmFindVectorNotInSubspaceNC(allspun);
         wspun := nfmSpinUntil(w,A,n);
         Append(allspun, wspun);
         Add(ws, w);
-        allspun := EcheloniseMat(allspun);
+        allspun := nfmEcheloniseMat(allspun);
     od;
     minpolpowers := [];
     for i in [1..NrRows(ws)] do
@@ -943,7 +955,7 @@ BindGlobal("CyclicDecompositionOfPrimarySubspace", function (A, p, m)
         qis := FindLinearDependenceNC(vecs,A,d); #coefficients of qis as described in theorem
         j := PositionNonZero(qis); #find j as described in theorem (works because we sorted this list beforehand)
         r := minpolpowers[j][2]; #r as described in theorem
-        wstrich := ZeroVector(F,n);
+        wstrich := ZeroVector(n,A);
         for i in [1..Length(qis)] do #calculate new reduced w_j
             if not IsZero(qis[i]) then #avoid unnecessary computations
                 tomult :=  PolynomialToMatVec(A, nfmPolCoeffs(qis[i]), minpolpowers[i][1]);
@@ -967,7 +979,7 @@ BindGlobal("CyclicDecompositionOfPrimarySubspace", function (A, p, m)
         Add(dims, wtrip[2]*d);
         currdim := currdim + wtrip[2]*d;
     od;
-    conj := Matrix(F,conj);
+    conj := Matrix(conj,A);
     return [conj,dims];
 end);
 
@@ -1084,10 +1096,9 @@ InstallGlobalFunction(JordanNormalForm, function(A)
         cy := CyclicDecompositionOfPrimarySubspace(subA, pol, facOcc[i][2]); #decompose primary spaces into cyclic ones
         cyclicdims := cy[2]; #dimensions of cyclic subspaces
         subCOB := cy[1]; #subCOB to be assembled
-        subCOB := Matrix(F,subCOB);
         subA := subCOB*subA*Inverse(subCOB); #subA in cyclic decomposition form
         crcy := 1; #current row (cyclic subspace)
-        prepreCOB := ZeroMatrix(F,primarydims[i], primarydims[i]);
+        prepreCOB := ZeroMatrix(primarydims[i], primarydims[i], subA);
         for j in [1..Size(cyclicdims)] do
             if cyclicdims[j] = 1 then
                 prepreCOB[crcy,crcy] := One(F);

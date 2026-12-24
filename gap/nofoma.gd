@@ -333,8 +333,6 @@ DeclareGlobalFunction("JordanNormalForm");
 
 #! @Chapter Other functionality
 
-#! @Section Matrix decompositions
-
 #! @Section The Jordan-Chevalley decomposition
 #! @Arguments A,f
 #! @Description
@@ -392,10 +390,11 @@ DeclareGlobalFunction("JordanChevalleyDecMatF");
 #!  Returns a list containing three elements. The first element is
 #!  a base change matrix <M>B</M> such that <M>B</M><A>A</A><M>B^{-1}</M> is a
 #!  primary form of the matrix <A>A</A>, i.e., a block diagonal matrix where the minimal polynomials
-#!  of the diagonal blocks are precisely the powers of irreducible factors
-#!  of the minimal polynomial of <A>A</A>, in descending order. The second element is a list containing
-#!  the collected irreducible factors of the minimal polynomial of <A>A</A>, in the same order. The
-#!  last element is a list containing the size of each block.
+#!  of the the diagonal blocks are precisely the powers of irreducible factors
+#!  of the minimal polynomial of <A>A</A>. The second element is a list containing
+#!  the collected irreducible factors of the minimal polynomial of <A>A</A>, sorted as by
+#!  <Ref Func="Collected" BookName="ref"/>; the blocks are in the same order. The
+#!  last element is a list containing the the size of each block.
 #!  The exact algorithm used in this function is described in <Cite Key ="Bon26"/>
 #!
 #! @BeginExampleSession
