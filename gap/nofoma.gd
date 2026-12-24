@@ -333,8 +333,6 @@ DeclareGlobalFunction("JordanNormalForm");
 
 #! @Chapter Other functionality
 
-#! @Section Matrix decompositions
-
 #! @Section The Jordan-Chevalley decomposition
 #! @Arguments A,f
 #! @Description
