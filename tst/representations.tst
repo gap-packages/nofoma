@@ -57,6 +57,28 @@ gap> CheckJordanChev(bigplain, JordanChevalleyDecMat(bigplain, MinimalPolynomial
 gap> CheckJordanChev(bigm, JordanChevalleyDecMat(bigm, MinimalPolynomial(bigm)));
 [ Z(5)^0, x_1 ]
 
+## JordanChevalleyDecMatF accepts immutable matrices, including scalar ones, for
+## which FrobeniusNormalForm returns an immutable base change
+gap> checkImmutable := function(A)
+>      local DN, D, N;
+>      DN := JordanChevalleyDecMatF(Immutable(A));
+>      D := DN[1];
+>      N := DN[2];
+>      return D+N = A and D*N = N*D and IsZero(N^NrRows(A))
+>             and IsOne(CheckJordanChev(A, DN)[1])
+>             and DN = JordanChevalleyDecMatF(A);
+>    end;;
+gap> scalars := [ [ [ Z(5) ] ], NullMat(3, 3, GF(5)), IdentityMat(3, GF(5)),
+> IdentityMat(3), 0*gf2, gf9^0, bigplain^0, bigm^0 ];;
+gap> ForAll(scalars, checkImmutable);
+true
+gap> List([ rat, ratm, smallplain, gf2, gf9, bigplain, bigm ], checkImmutable);
+[ true, true, true, true, true, true, true ]
+#@if IsBound(IsGenericMatrixRep)
+gap> checkImmutable(IdentityMatrix(IsGenericMatrixRep, GF(5), 3));
+true
+#@fi
+
 ## Primary decomposition should work for all these matrix families
 gap> nfmCheckPrimaryDecompositionForMatrix(rat);
 true

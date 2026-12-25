@@ -9,6 +9,8 @@ This file describes changes in the nofoma package.
   matrices given as plain lists over GF(q) with q > 256 or over the
   rationals (#109)
 - Fix `JordanNormalForm` failing for zero matrices
+- Fix `JordanChevalleyDecMatF` failing for some immutable matrices, such as
+  scalar ones
 - Drop the dependency on the AutPGrp package (#111)
 
 ## 1.0.1 (2026-05-17)

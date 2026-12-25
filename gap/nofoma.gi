@@ -496,8 +496,8 @@ InstallGlobalFunction(JordanChevalleyDecMatF,function(mat)
   Info(Infonofoma,2,"Frobenius normal form complete\n");
   Add(f[3],NrRows(mat)+1);
   jc:=List(f[1],p->JordanChevalleyDecMat(nfmCompanionMat1(k,CoefficientsOfUnivariatePolynomial(p)),p));
-  N:=0*f[2];
-  D:=0*f[2];
+  N:=ZeroMutable(f[2]);
+  D:=ZeroMutable(f[2]);
   for p in [1..Length(f[1])] do
     src_range := [1..f[3][p+1]-f[3][p]];
     dst_range := [f[3][p]..f[3][p+1]-1];
