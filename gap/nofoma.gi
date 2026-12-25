@@ -1059,7 +1059,7 @@ InstallGlobalFunction(JordanNormalForm, function(A)
     n := NrRows(A);
     elDivs := [];
     if IsZero(A) then
-      return [OneMutable(A), UnivariatePolynomial(F,One(F))];
+      return [OneMutable(A), ListWithIdenticalEntries(n, Indeterminate(F))];
     fi;
     minpol := MinimalPolynomial(F,A);
     facOcc := Collected(Factors(minpol));  #factors of minimalpolynomial and their multiplicity

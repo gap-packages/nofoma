@@ -83,6 +83,27 @@ gap> List(zeros, nfmCheckPrimaryDecompositionForMatrix);
 gap> List(zeros, Z -> nfmMatrixFamily(PrimaryDecomposition(Z)[1]));
 [ "plain", "gf2", "8bit", "matobj" ]
 
+## The zero matrix is its own Jordan normal form, with elementary divisors x
+gap> checkZero := function(A)
+>      local J;
+>      J := JordanNormalForm(A);
+>      return J[1]*A*J[1]^-1 = A
+>             and J[2] = ListWithIdenticalEntries(NrRows(A), MinimalPolynomial(A));
+>    end;;
+gap> List(zeros, checkZero);
+[ true, true, true, true ]
+gap> List(zeros, nfmJordanNormalformFamilies);
+[ [ "plain", "plain" ], [ "gf2", "gf2" ], [ "8bit", "8bit" ],
+  [ "matobj", "matobj" ] ]
+gap> JordanNormalForm(NullMat(3, 3, GF(5)))[2];
+[ x_1, x_1, x_1 ]
+gap> JordanNormalForm([ [ 0 ] ])[2];
+[ x_1 ]
+#@if IsBound(IsGenericMatrixRep)
+gap> checkZero(ZeroMatrix(IsGenericMatrixRep, GF(5), 3, 3));
+true
+#@fi
+
 ## Jordan normal form should preserve the input matrix family
 gap> nfmJordanNormalformFamilies(smallplain);
 [ "plain", "plain" ]
